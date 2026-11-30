@@ -61,7 +61,7 @@ $sqlite->close();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="images/icone.png">
     <title>Règles – Projet Cluedo</title>
-    <link rel="preload" as="image" href="images/fonds/fond.png">
+    <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="regles">
@@ -132,6 +132,8 @@ $sqlite->close();
             La villa est composée de <?= $nb_pieces ?> pièces reliées entre elles
             par des portes. À son tour, un joueur peut passer dans une pièce
             voisine, c'est-à-dire reliée par une porte à la pièce où il se trouve.
+            Voici la carte de la villa, avec les pièces et leurs portes :
+            <img class="carte-piece" src="images/Carte/Default.png" alt="Carte de la villa">
         </p>
 
         <table class="portes">
