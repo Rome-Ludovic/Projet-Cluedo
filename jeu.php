@@ -28,6 +28,12 @@ function pieces_adjacentes(SQLite3 $sqlite, int $id_piece): array
     return tout_lire($requete->execute());
 }
 
+function image_piece(string $nom_piece): string
+{
+    $chemin = 'images/Carte/' . $nom_piece . '.png';
+    return is_file($chemin) ? $chemin : 'images/Carte/Null.png';
+}
+
 if (isset($_POST['personnage'])) {
     $id_joueur = (int) $_POST['personnage'];
 
@@ -102,7 +108,7 @@ $sqlite->close();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="images/icone.png">
     <title>Jeu – Projet Cluedo</title>
-    <link rel="preload" as="image" href="images/fonds/fond.png">
+    <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -116,13 +122,14 @@ $sqlite->close();
 </header>
 
 <main class="container">
-    <div class="card">
+    <div class="card cadre-jeu">
         <h1>Test de jeu</h1>
         <p>Tu joues : <strong><?= htmlspecialchars($joueur['nom_personnage']) ?></strong></p>
         <p>La partie est lancée, le crime a été tiré au sort.</p>
 
         <h2>Déplacement</h2>
         <p>Tu es dans : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
+        <img class="carte-piece" src="<?= htmlspecialchars(image_piece($piece_actuelle)) ?>" alt="<?= htmlspecialchars($piece_actuelle) ?>">
         <form method="post" action="jeu.php">
             <?php foreach ($adjacentes as $adj): ?>
                 <button type="submit" name="deplacer" value="<?= (int) $adj['id_piece'] ?>">
