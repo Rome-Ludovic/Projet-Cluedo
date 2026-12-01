@@ -12,7 +12,7 @@ function tout_lire(SQLite3Result $resultat): array
     return $lignes;
 }
 
-function h(mixed $texte): string
+function h($texte): string
 {
     return htmlspecialchars((string) $texte);
 }

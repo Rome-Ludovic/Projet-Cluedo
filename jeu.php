@@ -203,7 +203,7 @@ $sqlite->close();
 
         <!-- Mode debug : affichage du crime -->
         <?php if (!empty($_SESSION['debug'])): ?>
-            <h2>Crime (debug)</h2>
+            <h2>Crime (test)</h2>
             <ul>
                 <li>Coupable : <?= htmlspecialchars($_SESSION['crime'][0]) ?></li>
                 <li>Arme : <?= htmlspecialchars($_SESSION['crime'][1]) ?></li>
