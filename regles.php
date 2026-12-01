@@ -12,16 +12,18 @@ function tout_lire(SQLite3Result $resultat): array
     return $lignes;
 }
 
-function h($texte): string
+function h(mixed $texte): string
 {
     return htmlspecialchars((string) $texte);
 }
 
+// Données de la base
 $personnages = tout_lire($sqlite->query('SELECT * FROM personnages ORDER BY id_personnage'));
 $armes       = tout_lire($sqlite->query('SELECT * FROM armes ORDER BY id_arme'));
 $pieces      = tout_lire($sqlite->query('SELECT * FROM pieces ORDER BY id_piece'));
 
 
+// Pièces voisines de chaque pièce
 $sql  = 'SELECT p.nom_piece, adj.nom_piece AS voisine ';
 $sql .= 'FROM pieces AS p INNER JOIN portes ';
 $sql .= 'ON portes.id_piece1 = p.id_piece OR portes.id_piece2 = p.id_piece ';

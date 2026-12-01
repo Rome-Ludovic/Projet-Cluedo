@@ -3,6 +3,7 @@ session_start();
 
 $sqlite = new SQLite3('cluedo.db');
 
+// Fonctions utilitaires
 function tout_lire(SQLite3Result $resultat): array
 {
     $lignes = [];
@@ -34,6 +35,7 @@ function image_piece(string $nom_piece): string
     return is_file($chemin) ? $chemin : 'images/Carte/Null.png';
 }
 
+// Nouvelle partie : tirage du crime et initialisation de la session
 if (isset($_POST['personnage'])) {
     $id_joueur = (int) $_POST['personnage'];
 
@@ -71,15 +73,18 @@ if (isset($_POST['personnage'])) {
     exit;
 }
 
+// Pas de partie en cours : retour à l'accueil
 if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'])) {
     header('Location: index.php');
     exit;
 }
 
+// Pièce actuelle du joueur
 $requete = $sqlite->prepare('SELECT nom_piece FROM pieces WHERE id_piece = :id');
 $requete->bindValue(':id', $_SESSION['piece_id'], SQLITE3_INTEGER);
 $piece_actuelle = $requete->execute()->fetchArray(SQLITE3_ASSOC)['nom_piece'];
 
+// Accusation : comparaison avec le crime et enregistrement du coup
 $message = '';
 
 if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
@@ -95,6 +100,7 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
     $message = "Accusation incorrecte, continue ton enquête.";
 }
 
+// Déplacement vers une pièce adjacente
 if (isset($_POST['deplacer'])) {
     $destination = (int) $_POST['deplacer'];
     foreach (pieces_adjacentes($sqlite, $_SESSION['piece_id']) as $adj) {
@@ -110,6 +116,7 @@ if (isset($_POST['deplacer'])) {
     exit;
 }
 
+// Données pour l'affichage
 $requete = $sqlite->prepare('SELECT * FROM personnages WHERE id_personnage = :id');
 $requete->bindValue(':id', $_SESSION['joueur_id'], SQLITE3_INTEGER);
 $joueur = $requete->execute()->fetchArray(SQLITE3_ASSOC);
@@ -155,6 +162,7 @@ $sqlite->close();
             Le crime a été tiré au sort.
         </p>
 
+        <!-- Déplacement -->
         <h2>Déplacement</h2>
         <p>Tu es dans : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
         <img class="carte-piece" src="<?= htmlspecialchars(image_piece($piece_actuelle)) ?>" alt="<?= htmlspecialchars($piece_actuelle) ?>">
@@ -166,6 +174,7 @@ $sqlite->close();
             <?php endforeach; ?>
         </form>
 
+        <!-- Accusation -->
         <h2>Accusation</h2>
         <?php if ($message !== ''): ?>
             <p><strong><?= htmlspecialchars($message) ?></strong></p>
@@ -192,8 +201,9 @@ $sqlite->close();
             <button type="submit" name="accuser" value="1">Accuser</button>
         </form>
 
+        <!-- Mode debug : affichage du crime -->
         <?php if (!empty($_SESSION['debug'])): ?>
-            <h2>Crime (test)</h2>
+            <h2>Crime (debug)</h2>
             <ul>
                 <li>Coupable : <?= htmlspecialchars($_SESSION['crime'][0]) ?></li>
                 <li>Arme : <?= htmlspecialchars($_SESSION['crime'][1]) ?></li>

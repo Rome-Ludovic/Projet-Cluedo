@@ -87,9 +87,6 @@ body {
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-
-
-
 /* =========================
    BASE
 ========================= */
@@ -263,7 +260,6 @@ footer p {
     }
 }
 
-
 .vintage-grid {
     background-color: #f4ecd8;
     background-image:
@@ -386,6 +382,7 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
 .cadre-jeu h2 { color: #5a3e1b; border-bottom-color: #a98a4d; font-family: Georgia, "Times New Roman", serif; }
 
 .accueil select + label { margin-top: 18px; }
+/* Jeu : déplacements et mode debug */
 .accueil .deplacements {
     display: flex;
     flex-wrap: wrap;
@@ -411,6 +408,7 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
     font-size: 16px;
 }
 
+/* Écran final */
 .cartes-crime,
 .stats {
     display: grid;
@@ -471,42 +469,7 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
     .stats { grid-template-columns: 1fr; }
 }
 
-body.final {
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-}
-body.final .container { margin: 16px auto 0; }
-body.final .accueil {
-    margin: 0 auto;
-    padding: 20px 32px;
-}
-body.final .accueil h1 {
-    font-size: 34px;
-    margin: 0 0 8px;
-    padding-bottom: 8px;
-}
-body.final .accueil .sous-titre { margin: 8px 0 4px; }
-body.final h2 { margin: 12px 0 0; font-size: 20px; padding-bottom: 6px; }
-body.final .cartes-crime,
-body.final .stats {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 10px 0 14px;
-}
-body.final .carte-crime { padding: 10px 6px; gap: 6px; }
-body.final .carte-crime img { max-height: 12vh; }
-body.final .etiquette { font-size: 12px; }
-body.final .valeur { font-size: 16px; }
-body.final .stat { padding: 8px 4px; }
-body.final .chiffre { font-size: 28px; }
-body.final .legende { font-size: 12px; }
-body.final .accueil button {
-    margin-top: 6px;
-    padding: 10px 40px;
-    font-size: 18px;
-}
-
+/* Historique des coups */
 .historique {
     margin: 10px 0 14px;
     padding: 8px 8px 8px 34px;
@@ -518,16 +481,3 @@ body.final .accueil button {
     box-shadow: inset 0 0 8px rgba(139, 109, 67, 0.25);
 }
 .historique li { margin-bottom: 4px; }
-
-body.final .accueil {
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100vh - 96px);
-    max-height: calc(100dvh - 96px);
-}
-body.final .accueil > * { flex-shrink: 0; }
-body.final .accueil > .historique {
-    flex: 1 1 auto;
-    min-height: 48px;
-    overflow-y: auto;
-}

@@ -12,14 +12,17 @@ function tout_lire(SQLite3Result $resultat): array
     return $lignes;
 }
 
+// Liste des personnages pour le choix
 $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
+// Nouvelle partie : on efface les données de la partie
 if (isset($_GET['nouvelle_partie'])) {
     unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique']);
     header('Location: index.php');
     exit;
 }
 
+// Affiche « Retour au jeu » si une partie existe
 $partie_en_cours = isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id']);
 
 $sqlite->close();
@@ -54,6 +57,7 @@ $sqlite->close();
             Qui est le meurtrier, avec quelle arme et dans quelle pièce ?
         </p>
 
+        <!-- Choix du personnage et mode debug -->
         <form method="post" action="jeu.php">
             <label for="personnage">Choisis ton personnage</label>
             <select name="personnage" id="personnage" required>

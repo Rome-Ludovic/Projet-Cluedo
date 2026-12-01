@@ -1,6 +1,7 @@
 <?php
 session_start();
 
+// Pas d'accusation gagnante : retour à l'accueil
 if (!isset($_SESSION['accusation'])) {
     header('Location: index.php');
     exit;
@@ -12,6 +13,7 @@ function image_piece(string $nom_piece): string
     return is_file($chemin) ? $chemin : 'images/Carte/Null.png';
 }
 
+// Données du récapitulatif
 $accusation = $_SESSION['accusation'];
 $nb_pieces_visitees = count($_SESSION['visitees'] ?? []);
 $nb_hypotheses = (int) ($_SESSION['nb_hypotheses'] ?? 0);
@@ -28,7 +30,7 @@ $historique = $_SESSION['historique'] ?? [];
     <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="final">
+<body>
 <header class="entete">
     <a class="logo" href="index.php">Projet Cluedo</a>
     <nav>
@@ -42,6 +44,7 @@ $historique = $_SESSION['historique'] ?? [];
         <h1>CLUEDO</h1>
         <p class="sous-titre">Bravo, tu as gagné !</p>
 
+        <!-- Le crime -->
         <h2>Le crime</h2>
         <div class="cartes-crime">
             <div class="carte-crime">
@@ -59,6 +62,7 @@ $historique = $_SESSION['historique'] ?? [];
             </div>
         </div>
 
+        <!-- Compteurs -->
         <h2>Récapitulatif</h2>
         <div class="stats">
             <div class="stat">
@@ -75,6 +79,7 @@ $historique = $_SESSION['historique'] ?? [];
             </div>
         </div>
 
+        <!-- Historique des coups -->
         <h2>Historique des coups</h2>
         <ol class="historique">
             <?php foreach ($historique as $coup): ?>
