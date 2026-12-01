@@ -15,7 +15,7 @@ function tout_lire(SQLite3Result $resultat): array
 $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
 if (isset($_GET['nouvelle_partie'])) {
-    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id']);
+    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation']);
     header('Location: index.php');
     exit;
 }

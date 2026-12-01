@@ -71,6 +71,22 @@ if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'])) {
     exit;
 }
 
+$requete = $sqlite->prepare('SELECT nom_piece FROM pieces WHERE id_piece = :id');
+$requete->bindValue(':id', $_SESSION['piece_id'], SQLITE3_INTEGER);
+$piece_actuelle = $requete->execute()->fetchArray(SQLITE3_ASSOC)['nom_piece'];
+
+$message = '';
+
+if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
+    $accusation = [$_POST['suspect'], $_POST['arme'], $piece_actuelle];
+    if ($accusation === $_SESSION['crime']) {
+        $_SESSION['accusation'] = $accusation;
+        header('Location: ecranfinal.php');
+        exit;
+    }
+    $message = "Accusation incorrecte, continue ton enquête.";
+}
+
 if (isset($_POST['deplacer'])) {
     $destination = (int) $_POST['deplacer'];
     foreach (pieces_adjacentes($sqlite, $_SESSION['piece_id']) as $adj) {
@@ -93,11 +109,10 @@ if (!$joueur) {
     exit;
 }
 
-$requete = $sqlite->prepare('SELECT nom_piece FROM pieces WHERE id_piece = :id');
-$requete->bindValue(':id', $_SESSION['piece_id'], SQLITE3_INTEGER);
-$piece_actuelle = $requete->execute()->fetchArray(SQLITE3_ASSOC)['nom_piece'];
-
 $adjacentes = pieces_adjacentes($sqlite, $_SESSION['piece_id']);
+
+$suspects = tout_lire($sqlite->query('SELECT nom_personnage FROM personnages'));
+$armes    = tout_lire($sqlite->query('SELECT nom_arme FROM armes'));
 
 $sqlite->close();
 ?>
@@ -136,6 +151,32 @@ $sqlite->close();
                     <?= htmlspecialchars($adj['nom_piece']) ?>
                 </button>
             <?php endforeach; ?>
+        </form>
+
+        <h2>Accusation</h2>
+        <?php if ($message !== ''): ?>
+            <p><strong><?= htmlspecialchars($message) ?></strong></p>
+        <?php endif; ?>
+        <form method="post" action="jeu.php">
+            <label for="suspect">Coupable</label>
+            <select name="suspect" id="suspect" required>
+                <option value="">-- Choisir --</option>
+                <?php foreach ($suspects as $s): ?>
+                    <option value="<?= htmlspecialchars($s['nom_personnage']) ?>"><?= htmlspecialchars($s['nom_personnage']) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="arme">Arme</label>
+            <select name="arme" id="arme" required>
+                <option value="">-- Choisir --</option>
+                <?php foreach ($armes as $a): ?>
+                    <option value="<?= htmlspecialchars($a['nom_arme']) ?>"><?= htmlspecialchars($a['nom_arme']) ?></option>
+                <?php endforeach; ?>
+            </select>
+
+            <p>Pièce : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
+
+            <button type="submit" name="accuser" value="1">Accuser</button>
         </form>
 
         <h2>Crime (test)</h2>
