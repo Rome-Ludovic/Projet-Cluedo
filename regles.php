@@ -167,7 +167,8 @@ $sqlite->close();
 
         <h3>Si l'accusation est fausse</h3>
         <p>
-            Un message t'indique que ton accusation est incorrecte. La partie continue :
+            Un message t'indique qu'un des éléments proposés est faux (le coupable, l'arme
+            ou la pièce, tiré au hasard parmi ceux qui sont faux). La partie continue :
             tu peux te déplacer et accuser à nouveau.
         </p>
 

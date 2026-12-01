@@ -97,7 +97,18 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
         header('Location: ecranfinal.php');
         exit;
     }
-    $message = "Accusation incorrecte, continue ton enquête.";
+    // Un des éléments faux, tiré au hasard
+    $messages = [];
+    if ($accusation[0] !== $_SESSION['crime'][0]) {
+        $messages[] = "Le coupable n'est pas " . $accusation[0] . ".";
+    }
+    if ($accusation[1] !== $_SESSION['crime'][1]) {
+        $messages[] = "L'arme n'est pas " . $accusation[1] . ".";
+    }
+    if ($accusation[2] !== $_SESSION['crime'][2]) {
+        $messages[] = "Le crime n'a pas eu lieu dans la pièce " . $accusation[2] . ".";
+    }
+    $message = 'Accusation incorrecte. ' . $messages[array_rand($messages)];
 }
 
 // Déplacement vers une pièce adjacente
