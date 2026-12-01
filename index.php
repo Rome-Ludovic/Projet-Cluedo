@@ -15,7 +15,7 @@ function tout_lire(SQLite3Result $resultat): array
 $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
 if (isset($_GET['nouvelle_partie'])) {
-    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation']);
+    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique']);
     header('Location: index.php');
     exit;
 }
@@ -63,6 +63,10 @@ $sqlite->close();
                     </option>
                 <?php endforeach; ?>
             </select>
+            <div class="debug">
+                <input type="checkbox" name="debug" id="debug">
+                <label for="debug">Mode debug</label>
+            </div>
             <button type="submit">Jouer</button>
         </form>
     </div>

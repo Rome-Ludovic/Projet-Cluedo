@@ -384,3 +384,150 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
 }
 .cadre-jeu h1,
 .cadre-jeu h2 { color: #5a3e1b; border-bottom-color: #a98a4d; font-family: Georgia, "Times New Roman", serif; }
+
+.accueil select + label { margin-top: 18px; }
+.accueil .deplacements {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+.accueil .deplacements button {
+    margin-top: 0;
+    padding: 10px 22px;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.accueil .debug {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+.accueil .debug label {
+    margin: 0;
+    font-size: 16px;
+}
+
+.cartes-crime,
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0 28px;
+}
+.carte-crime {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 8px;
+    background: #fbf5e4;
+    border: 2px solid #5a3e1b;
+    border-radius: 4px;
+    box-shadow: inset 0 0 8px rgba(139, 109, 67, 0.25);
+}
+.carte-crime img {
+    max-width: 100%;
+    max-height: 90px;
+}
+.etiquette {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7a5a2b;
+}
+.valeur {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #3b2f1e;
+}
+.stat {
+    padding: 12px 6px;
+    background: #fbf5e4;
+    border: 2px solid #5a3e1b;
+    border-radius: 4px;
+    box-shadow: inset 0 0 8px rgba(139, 109, 67, 0.25);
+}
+.chiffre {
+    display: block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: bold;
+    color: #5a3e1b;
+}
+.legende {
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+    .cartes-crime,
+    .stats { grid-template-columns: 1fr; }
+}
+
+body.final {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+body.final .container { margin: 16px auto 0; }
+body.final .accueil {
+    margin: 0 auto;
+    padding: 20px 32px;
+}
+body.final .accueil h1 {
+    font-size: 34px;
+    margin: 0 0 8px;
+    padding-bottom: 8px;
+}
+body.final .accueil .sous-titre { margin: 8px 0 4px; }
+body.final h2 { margin: 12px 0 0; font-size: 20px; padding-bottom: 6px; }
+body.final .cartes-crime,
+body.final .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0 14px;
+}
+body.final .carte-crime { padding: 10px 6px; gap: 6px; }
+body.final .carte-crime img { max-height: 12vh; }
+body.final .etiquette { font-size: 12px; }
+body.final .valeur { font-size: 16px; }
+body.final .stat { padding: 8px 4px; }
+body.final .chiffre { font-size: 28px; }
+body.final .legende { font-size: 12px; }
+body.final .accueil button {
+    margin-top: 6px;
+    padding: 10px 40px;
+    font-size: 18px;
+}
+
+.historique {
+    margin: 10px 0 14px;
+    padding: 8px 8px 8px 34px;
+    text-align: left;
+    font-size: 14px;
+    background: #fbf5e4;
+    border: 2px solid #5a3e1b;
+    border-radius: 4px;
+    box-shadow: inset 0 0 8px rgba(139, 109, 67, 0.25);
+}
+.historique li { margin-bottom: 4px; }
+
+body.final .accueil {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+}
+body.final .accueil > * { flex-shrink: 0; }
+body.final .accueil > .historique {
+    flex: 1 1 auto;
+    min-height: 48px;
+    overflow-y: auto;
+}

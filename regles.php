@@ -41,8 +41,6 @@ foreach (tout_lire($sqlite->query($sql)) as $ligne) {
 $nb_personnages = count($personnages);
 $nb_armes       = count($armes);
 $nb_pieces      = count($pieces);
-$nb_cartes      = $nb_personnages + $nb_armes + $nb_pieces;
-$nb_a_distribuer = $nb_cartes - 3;
 
 // Exemple d'hypothèse tiré au hasard
 $ex_personnage = $personnages[random_int(0, $nb_personnages - 1)]['nom_personnage'];
@@ -83,10 +81,10 @@ $sqlite->close();
 
         <h2>Introduction</h2>
         <p>
-            Le docteur Lenoir a été assassiné dans sa villa. Les joueurs
-            sont des détectives : ils doivent découvrir <strong>qui</strong>
-            est le meurtrier, <strong>avec quelle arme</strong> et
-            <strong>dans quelle pièce</strong> le crime a eu lieu.
+            Le docteur Lenoir a été assassiné dans sa villa. Tu joues un détective :
+            tu dois découvrir <strong>qui</strong> est le meurtrier,
+            <strong>avec quelle arme</strong> et <strong>dans quelle pièce</strong>
+            le crime a eu lieu. Le jeu se joue seul.
         </p>
 
         <h2>1. Le matériel</h2>
@@ -112,26 +110,20 @@ $sqlite->close();
             <?php endforeach; ?>
         </ul>
 
-        <p>
-            Cela fait <strong><?= $nb_cartes ?> cartes</strong>
-            (<?= $nb_personnages ?> suspects + <?= $nb_armes ?> armes
-            + <?= $nb_pieces ?> pièces), plus un carnet de notes par joueur.
-        </p>
-
         <h2>2. Préparation</h2>
         <ol>
-            <li>Séparez les cartes en trois paquets : suspects, armes et pièces.</li>
-            <li>Mélangez chaque paquet séparément.</li>
-            <li>Tirez au hasard <strong>une carte de chaque paquet</strong> et glissez-les, sans les regarder, dans l'enveloppe du crime : ce sont le coupable, l'arme et le lieu du crime.</li>
-            <li>Mélangez les <strong><?= $nb_a_distribuer ?> cartes restantes</strong> et distribuez-les une par une, face cachée, à tous les joueurs.</li>
-            <li>Chaque joueur regarde ses cartes sans les montrer : ce sont des éléments <em>innocents</em>, qui ne font pas partie du crime.</li>
+            <li>Sur l'accueil, choisis ton personnage puis clique sur <strong>Jouer</strong>.</li>
+            <li>Le jeu tire au hasard, en secret, un coupable, une arme et une pièce : c'est le crime à résoudre.</li>
+            <li>Ton personnage n'est jamais le coupable.</li>
+            <li>Tu commences la partie dans le <strong>Hall</strong>.</li>
         </ol>
 
         <h2>3. Se déplacer dans la villa</h2>
         <p>
             La villa est composée de <?= $nb_pieces ?> pièces reliées entre elles
-            par des portes. À son tour, un joueur peut passer dans une pièce
-            voisine, c'est-à-dire reliée par une porte à la pièce où il se trouve.
+            par des portes. Depuis la pièce où tu te trouves, tu ne peux aller que
+            dans une pièce voisine, c'est-à-dire reliée par une porte. Les boutons
+            affichés sous la carte te proposent les pièces accessibles.
             Voici la carte de la villa, avec les pièces et leurs portes :
             <img class="carte-piece" src="images/Carte/Default.png" alt="Carte de la villa">
         </p>
@@ -150,64 +142,46 @@ $sqlite->close();
             </tbody>
         </table>
 
-        <h2>4. Formuler une hypothèse</h2>
+        <h2>4. Accuser</h2>
         <p>
-            Quand un joueur est dans une pièce, il peut formuler une hypothèse
-            en nommant :
+            Dans n'importe quelle pièce, tu peux faire une accusation en choisissant :
         </p>
         <ol>
-            <li>un suspect ;</li>
-            <li>une arme ;</li>
-            <li>la pièce <strong>où il se trouve</strong>.</li>
+            <li>un coupable ;</li>
+            <li>une arme.</li>
         </ol>
+        <p>
+            La pièce accusée est <strong>celle où tu te trouves</strong> : pour
+            accuser une pièce, tu dois donc t'y rendre. Clique ensuite sur
+            <strong>Accuser</strong>.
+        </p>
         <p>
             Exemple : « Je pense que <?= h($ex_personnage) ?> a commis le meurtre
             dans la pièce « <?= h($ex_piece) ?> » avec l'arme « <?= h($ex_arme) ?> » ! »
         </p>
 
-        <h3>Interroger les autres joueurs</h3>
-        <ol>
-            <li>Le joueur placé à gauche de celui qui fait l'hypothèse répond en premier.</li>
-            <li>S'il possède au moins une des trois cartes citées, il doit en montrer une, <strong>en secret</strong>, à celui qui a fait l'hypothèse.</li>
-            <li>S'il n'en possède aucune, c'est au joueur suivant de répondre, et ainsi de suite.</li>
-            <li>L'interrogatoire s'arrête dès qu'une carte a été montrée, ou quand tous les joueurs ont répondu sans pouvoir montrer de carte.</li>
-        </ol>
-        <p>
-            Si personne ne peut montrer de carte, et que tu n'en as aucune toi-même,
-            les trois éléments cités sont peut-être dans l'enveloppe du crime!
-        </p>
-
-        <h2>5. Prendre des notes</h2>
-        <p>Chaque joueur note dans son carnet :</p>
-        <ul>
-            <li>les suspects, armes et pièces qu'il a vus dans sa main ou qu'on lui a montrés (ils sont innocents) ;</li>
-            <li>les réponses données aux hypothèses des autres joueurs ;</li>
-            <li>ce qu'il en déduit, par élimination, sur le contenu de l'enveloppe.</li>
-        </ul>
-
-        <h2>6. L'accusation finale</h2>
-        <p>
-            Quand un joueur pense connaître la solution, il peut l'annoncer à son tour :
-            le suspect, l'arme et la pièce. Il regarde alors, sans les montrer, les trois
-            cartes de l'enveloppe.
-        </p>
-
         <h3>Si l'accusation est correcte</h3>
-        <p>Il révèle les trois cartes et remporte la partie.</p>
+        <p>Le coupable, l'arme et la pièce correspondent au crime : tu gagnes la partie et l'écran final s'affiche.</p>
 
         <h3>Si l'accusation est fausse</h3>
         <p>
-            Il est éliminé : il ne peut plus se déplacer ni accuser. Il reste
-            cependant dans la partie pour répondre aux hypothèses des autres joueurs.
+            Un message t'indique que ton accusation est incorrecte. La partie continue :
+            tu peux te déplacer et accuser à nouveau.
         </p>
 
-        <h2>7. Fin de la partie</h2>
+        <h2>5. Fin de la partie</h2>
         <p>
-            Le premier joueur qui désigne correctement le suspect, l'arme et la pièce
-            du crime gagne la partie.
+            Tu gagnes dès que tu désignes correctement le coupable, l'arme et la pièce
+            du crime. Le bouton <strong>Nouvelle partie</strong> te permet ensuite
+            de recommencer avec un nouveau crime.
+        </p>
+        <p>
+            L'écran final affiche un récapitulatif : le crime, le nombre de pièces
+            visitées, le nombre de déplacements et le nombre d'hypothèses réalisées,
+            ainsi que la liste de tous les coups joués (déplacements et hypothèses).
         </p>
 
-        <h2>Bonne enquête à tous les détectives !</h2>
+        <h2>Bonne enquête, détective !</h2>
     </div>
 </main>
 

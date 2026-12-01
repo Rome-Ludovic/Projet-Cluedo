@@ -55,7 +55,12 @@ if (isset($_POST['personnage'])) {
     }
 
     $_SESSION['joueur_id'] = $id_joueur;
+    $_SESSION['debug']     = isset($_POST['debug']);
     $_SESSION['piece_id']  = (int) $depart;
+    $_SESSION['visitees']  = [(int) $depart => (int) $depart];
+    $_SESSION['nb_hypotheses'] = 0;
+    $_SESSION['nb_deplacements'] = 0;
+    $_SESSION['historique'] = [];
     $_SESSION['crime'] = [
         $suspects[random_int(0, count($suspects) - 1)]['nom_personnage'],
         $armes[random_int(0, count($armes) - 1)]['nom_arme'],
@@ -78,8 +83,11 @@ $piece_actuelle = $requete->execute()->fetchArray(SQLITE3_ASSOC)['nom_piece'];
 $message = '';
 
 if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
+    $_SESSION['nb_hypotheses']++;
     $accusation = [$_POST['suspect'], $_POST['arme'], $piece_actuelle];
-    if ($accusation === $_SESSION['crime']) {
+    $correcte = $accusation === $_SESSION['crime'];
+    $_SESSION['historique'][] = ['type' => 'hypothese', 'suspect' => $accusation[0], 'arme' => $accusation[1], 'piece' => $accusation[2], 'correcte' => $correcte];
+    if ($correcte) {
         $_SESSION['accusation'] = $accusation;
         header('Location: ecranfinal.php');
         exit;
@@ -92,6 +100,9 @@ if (isset($_POST['deplacer'])) {
     foreach (pieces_adjacentes($sqlite, $_SESSION['piece_id']) as $adj) {
         if ((int) $adj['id_piece'] === $destination) {
             $_SESSION['piece_id'] = $destination;
+            $_SESSION['visitees'][$destination] = $destination;
+            $_SESSION['nb_deplacements']++;
+            $_SESSION['historique'][] = ['type' => 'deplacement', 'de' => $piece_actuelle, 'vers' => $adj['nom_piece']];
             break;
         }
     }
@@ -137,15 +148,17 @@ $sqlite->close();
 </header>
 
 <main class="container">
-    <div class="card cadre-jeu">
-        <h1>Test de jeu</h1>
-        <p>Tu joues : <strong><?= htmlspecialchars($joueur['nom_personnage']) ?></strong></p>
-        <p>La partie est lancée, le crime a été tiré au sort.</p>
+    <div class="card vintage-grid accueil">
+        <h1>CLUEDO</h1>
+        <p class="sous-titre">
+            Tu joues : <strong><?= htmlspecialchars($joueur['nom_personnage']) ?></strong><br>
+            Le crime a été tiré au sort.
+        </p>
 
         <h2>Déplacement</h2>
         <p>Tu es dans : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
         <img class="carte-piece" src="<?= htmlspecialchars(image_piece($piece_actuelle)) ?>" alt="<?= htmlspecialchars($piece_actuelle) ?>">
-        <form method="post" action="jeu.php">
+        <form class="deplacements" method="post" action="jeu.php">
             <?php foreach ($adjacentes as $adj): ?>
                 <button type="submit" name="deplacer" value="<?= (int) $adj['id_piece'] ?>">
                     <?= htmlspecialchars($adj['nom_piece']) ?>
@@ -179,13 +192,18 @@ $sqlite->close();
             <button type="submit" name="accuser" value="1">Accuser</button>
         </form>
 
-        <h2>Crime (test)</h2>
-        <ul>
-            <li>Coupable : <?= htmlspecialchars($_SESSION['crime'][0]) ?></li>
-            <li>Arme : <?= htmlspecialchars($_SESSION['crime'][1]) ?></li>
-            <li>Pièce : <?= htmlspecialchars($_SESSION['crime'][2]) ?></li>
-        </ul>
-        <p><a href="index.php?nouvelle_partie=1">Nouvelle partie</a></p>
+        <?php if (!empty($_SESSION['debug'])): ?>
+            <h2>Crime (test)</h2>
+            <ul>
+                <li>Coupable : <?= htmlspecialchars($_SESSION['crime'][0]) ?></li>
+                <li>Arme : <?= htmlspecialchars($_SESSION['crime'][1]) ?></li>
+                <li>Pièce : <?= htmlspecialchars($_SESSION['crime'][2]) ?></li>
+            </ul>
+        <?php endif; ?>
+
+        <form method="get" action="index.php">
+            <button type="submit" name="nouvelle_partie" value="1">Nouvelle partie</button>
+        </form>
     </div>
 </main>
 
