@@ -62,6 +62,7 @@ if (isset($_POST['personnage'])) {
     $_SESSION['visitees']  = [(int) $depart => (int) $depart];
     $_SESSION['nb_hypotheses'] = 0;
     $_SESSION['nb_deplacements'] = 0;
+    $_SESSION['a_accuse']  = false;
     $_SESSION['historique'] = [];
     $_SESSION['crime'] = [
         $suspects[random_int(0, count($suspects) - 1)]['nom_personnage'],
@@ -97,6 +98,7 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
         header('Location: ecranfinal.php');
         exit;
     }
+    $_SESSION['a_accuse'] = true;
     // Un des éléments faux, tiré au hasard
     $messages = [];
     if ($accusation[0] !== $_SESSION['crime'][0]) {
@@ -112,13 +114,14 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
 }
 
 // Déplacement vers une pièce adjacente
-if (isset($_POST['deplacer'])) {
+if (isset($_POST['deplacer']) && !empty($_SESSION['a_accuse'])) {
     $destination = (int) $_POST['deplacer'];
     foreach (pieces_adjacentes($sqlite, $_SESSION['piece_id']) as $adj) {
         if ((int) $adj['id_piece'] === $destination) {
             $_SESSION['piece_id'] = $destination;
             $_SESSION['visitees'][$destination] = $destination;
             $_SESSION['nb_deplacements']++;
+            $_SESSION['a_accuse'] = false;
             $_SESSION['historique'][] = ['type' => 'deplacement', 'de' => $piece_actuelle, 'vers' => $adj['nom_piece']];
             break;
         }
@@ -177,9 +180,12 @@ $sqlite->close();
         <h2>Déplacement</h2>
         <p>Tu es dans : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
         <img class="carte-piece" src="<?= htmlspecialchars(image_piece($piece_actuelle)) ?>" alt="<?= htmlspecialchars($piece_actuelle) ?>">
+        <?php if (empty($_SESSION['a_accuse'])): ?>
+            <p><em>Fais une accusation avant de pouvoir te déplacer.</em></p>
+        <?php endif; ?>
         <form class="deplacements" method="post" action="jeu.php">
             <?php foreach ($adjacentes as $adj): ?>
-                <button type="submit" name="deplacer" value="<?= (int) $adj['id_piece'] ?>">
+                <button type="submit" name="deplacer" value="<?= (int) $adj['id_piece'] ?>"<?= empty($_SESSION['a_accuse']) ? ' disabled' : '' ?>>
                     <?= htmlspecialchars($adj['nom_piece']) ?>
                 </button>
             <?php endforeach; ?>
