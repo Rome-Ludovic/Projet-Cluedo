@@ -63,6 +63,7 @@ if (isset($_POST['personnage'])) {
     $_SESSION['nb_hypotheses'] = 0;
     $_SESSION['nb_deplacements'] = 0;
     $_SESSION['a_accuse']  = false;
+    $_SESSION['partie_id'] = bin2hex(random_bytes(4));
     $_SESSION['historique'] = [];
     $_SESSION['crime'] = [
         $suspects[random_int(0, count($suspects) - 1)]['nom_personnage'],
@@ -232,7 +233,21 @@ $sqlite->close();
             <button type="submit" name="nouvelle_partie" value="1">Nouvelle partie</button>
         </form>
     </div>
+
+    <!-- Carnet de notes, je me suis aidé de l'ia pour le script  -->
+    <aside class="card vintage-grid carnet-panel">
+        <h2>Carnet</h2>
+        <textarea id="carnet" class="carnet" placeholder="Note tes déductions ici..."></textarea>
+    </aside>
 </main>
+
+<script>
+// Le carnet est sauvegardé dans le navigateur, une clé par partie
+const carnet = document.getElementById('carnet');
+const cle = 'carnet_' + <?= json_encode($_SESSION['partie_id'] ?? '') ?>;
+carnet.value = sessionStorage.getItem(cle) || '';
+carnet.addEventListener('input', () => sessionStorage.setItem(cle, carnet.value));
+</script>
 
 </body>
 </html>
