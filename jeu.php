@@ -89,7 +89,7 @@ $piece_actuelle = $requete->execute()->fetchArray(SQLITE3_ASSOC)['nom_piece'];
 // Accusation : comparaison avec le crime et enregistrement du coup
 $message = '';
 
-if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme'])) {
+if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme']) && empty($_SESSION['a_accuse'])) {
     $_SESSION['nb_hypotheses']++;
     $accusation = [$_POST['suspect'], $_POST['arme'], $piece_actuelle];
     $correcte = $accusation === $_SESSION['crime'];
@@ -197,7 +197,11 @@ $sqlite->close();
         <?php if ($message !== ''): ?>
             <p><strong><?= htmlspecialchars($message) ?></strong></p>
         <?php endif; ?>
+        <?php if (!empty($_SESSION['a_accuse'])): ?>
+            <p><em>Quitte la pièce avant de pouvoir accuser à nouveau.</em></p>
+        <?php endif; ?>
         <form method="post" action="jeu.php">
+          <fieldset class="accusation"<?= !empty($_SESSION['a_accuse']) ? ' disabled' : '' ?>>
             <label for="suspect">Coupable</label>
             <select name="suspect" id="suspect" required>
                 <option value="">-- Choisir --</option>
@@ -217,6 +221,7 @@ $sqlite->close();
             <p>Pièce : <strong><?= htmlspecialchars($piece_actuelle) ?></strong></p>
 
             <button type="submit" name="accuser" value="1">Accuser</button>
+          </fieldset>
         </form>
 
         <!-- Mode debug : affichage du crime -->
@@ -234,7 +239,7 @@ $sqlite->close();
         </form>
     </div>
 
-    <!-- Carnet de notes, je me suis aidé de l'ia pour le script  -->
+    <!-- Carnet de notes -->
     <aside class="card vintage-grid carnet-panel">
         <h2>Carnet</h2>
         <textarea id="carnet" class="carnet" placeholder="Note tes déductions ici..."></textarea>

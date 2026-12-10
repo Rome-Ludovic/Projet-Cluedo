@@ -401,6 +401,22 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
     box-shadow: inset 0 0 0 2px rgba(201, 166, 91, 0.4);
 }
 
+.accueil fieldset.accusation {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.accueil fieldset.accusation:disabled {
+    opacity: 0.45;
+}
+
+.accueil fieldset.accusation:disabled button {
+    cursor: not-allowed;
+    transform: none;
+}
+
 .accueil .debug {
     display: flex;
     justify-content: center;
