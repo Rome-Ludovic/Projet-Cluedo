@@ -15,6 +15,8 @@ function image_piece(string $nom_piece): string
 
 // Données du récapitulatif
 $accusation = $_SESSION['accusation'];
+$ia_gagne = ($_SESSION['gagnant'] ?? 'joueur') === 'ia';
+$nom_ia = $_SESSION['ia']['nom'] ?? "L'IA";
 $nb_pieces_visitees = count($_SESSION['visitees'] ?? []);
 $nb_hypotheses = (int) ($_SESSION['nb_hypotheses'] ?? 0);
 $nb_deplacements = (int) ($_SESSION['nb_deplacements'] ?? 0);
@@ -42,7 +44,9 @@ $historique = $_SESSION['historique'] ?? [];
 <main class="container">
     <div class="card vintage-grid accueil">
         <h1>CLUEDO</h1>
-        <p class="sous-titre">Bravo, tu as gagné !</p>
+        <p class="sous-titre">
+            <?= $ia_gagne ? htmlspecialchars($nom_ia) . " (IA) a résolu l'enquête avant toi !" : 'Bravo, tu as gagné !' ?>
+        </p>
 
         <!-- Le crime -->
         <h2>Le crime</h2>

@@ -35,6 +35,89 @@ function image_piece(string $nom_piece): string
     return is_file($chemin) ? $chemin : 'images/Carte/Null.png';
 }
 
+// Tour de l'IA : accusation selon sa mémoire, puis déplacement
+function tour_ia(SQLite3 $sqlite, array &$ia, array $crime): bool
+{
+    // Suspects et armes que l'IA n'a pas encore éliminés
+    $suspects_possibles = [];
+    foreach (tout_lire($sqlite->query('SELECT nom_personnage FROM personnages')) as $s) {
+        if (!in_array($s['nom_personnage'], $ia['memoire']['suspects'])) {
+            $suspects_possibles[] = $s['nom_personnage'];
+        }
+    }
+    $armes_possibles = [];
+    foreach (tout_lire($sqlite->query('SELECT nom_arme FROM armes')) as $a) {
+        if (!in_array($a['nom_arme'], $ia['memoire']['armes'])) {
+            $armes_possibles[] = $a['nom_arme'];
+        }
+    }
+
+    $accusation = [
+        $suspects_possibles[array_rand($suspects_possibles)],
+        $armes_possibles[array_rand($armes_possibles)],
+        $ia['piece'],
+    ];
+
+    if ($accusation === $crime) {
+        return true;
+    }
+
+    // Éléments faux : l'IA apprend une nouvelle preuve parmi eux
+    $faux = [];
+    if ($accusation[0] !== $crime[0]) {
+        $faux[] = ['suspects', $accusation[0], $accusation[0] . ' est innocent'];
+    }
+    if ($accusation[1] !== $crime[1]) {
+        $faux[] = ['armes', $accusation[1], $accusation[1] . " n'est pas l'arme"];
+    }
+    if ($accusation[2] !== $crime[2]) {
+        $faux[] = ['pieces', $accusation[2], "le crime n'a pas eu lieu dans la pièce " . $accusation[2]];
+    }
+
+    $nouveaux = [];
+    foreach ($faux as $preuve) {
+        if (!in_array($preuve[1], $ia['memoire'][$preuve[0]])) {
+            $nouveaux[] = $preuve;
+        }
+    }
+    if (count($nouveaux) > 0) {
+        $faux = $nouveaux;
+    }
+    $preuve = $faux[array_rand($faux)];
+    if (!in_array($preuve[1], $ia['memoire'][$preuve[0]])) {
+        $ia['memoire'][$preuve[0]][] = $preuve[1];
+    }
+
+    // Déplacement : pièce non éliminée et jamais visitée, sinon non éliminée, sinon n'importe laquelle
+    $adjacentes = pieces_adjacentes($sqlite, $ia['piece_id']);
+    $choix = [];
+    foreach ($adjacentes as $adj) {
+        if (!in_array($adj['nom_piece'], $ia['memoire']['pieces']) && !isset($ia['visitees'][$adj['id_piece']])) {
+            $choix[] = $adj;
+        }
+    }
+    if (count($choix) === 0) {
+        foreach ($adjacentes as $adj) {
+            if (!in_array($adj['nom_piece'], $ia['memoire']['pieces'])) {
+                $choix[] = $adj;
+            }
+        }
+    }
+    if (count($choix) === 0) {
+        $choix = $adjacentes;
+    }
+    $destination = $choix[array_rand($choix)];
+
+    $ia['piece_id'] = (int) $destination['id_piece'];
+    $ia['piece'] = $destination['nom_piece'];
+    $ia['visitees'][$ia['piece_id']] = $ia['piece_id'];
+    $ia['nb_tours']++;
+    $ia['derniere'] = 'Accuse ' . $accusation[0] . ', ' . $accusation[1] . ' dans ' . $accusation[2]
+        . ' : incorrect (' . $preuve[2] . '). Va dans ' . $ia['piece'] . '.';
+
+    return false;
+}
+
 // Nouvelle partie : tirage du crime et initialisation de la session
 if (isset($_POST['personnage'])) {
     $id_joueur = (int) $_POST['personnage'];
@@ -71,12 +154,31 @@ if (isset($_POST['personnage'])) {
         $pieces[random_int(0, count($pieces) - 1)]['nom_piece'],
     ];
 
+    // L'IA : un personnage innocent, différent du joueur, qui part du même endroit
+    $candidats = [];
+    foreach ($suspects as $s) {
+        if ($s['nom_personnage'] !== $_SESSION['crime'][0]) {
+            $candidats[] = $s['nom_personnage'];
+        }
+    }
+    $nom_ia = count($candidats) > 0 ? $candidats[random_int(0, count($candidats) - 1)] : "L'IA";
+
+    $_SESSION['ia'] = [
+        'nom'      => $nom_ia,
+        'piece_id' => (int) $depart,
+        'piece'    => $sqlite->querySingle('SELECT nom_piece FROM pieces WHERE id_piece = ' . (int) $depart),
+        'visitees' => [(int) $depart => (int) $depart],
+        'nb_tours' => 0,
+        'derniere' => '',
+        'memoire'  => ['suspects' => [$nom_ia], 'armes' => [], 'pieces' => []],
+    ];
+
     header('Location: jeu.php');
     exit;
 }
 
 // Pas de partie en cours : retour à l'accueil
-if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'])) {
+if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'], $_SESSION['ia'])) {
     header('Location: index.php');
     exit;
 }
@@ -95,6 +197,7 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme']) && empty($_SESSI
     $correcte = $accusation === $_SESSION['crime'];
     $_SESSION['historique'][] = ['type' => 'hypothese', 'suspect' => $accusation[0], 'arme' => $accusation[1], 'piece' => $accusation[2], 'correcte' => $correcte];
     if ($correcte) {
+        $_SESSION['gagnant'] = 'joueur';
         $_SESSION['accusation'] = $accusation;
         header('Location: ecranfinal.php');
         exit;
@@ -124,6 +227,16 @@ if (isset($_POST['deplacer']) && !empty($_SESSION['a_accuse'])) {
             $_SESSION['nb_deplacements']++;
             $_SESSION['a_accuse'] = false;
             $_SESSION['historique'][] = ['type' => 'deplacement', 'de' => $piece_actuelle, 'vers' => $adj['nom_piece']];
+
+            $ia = $_SESSION['ia'];
+            $ia_a_gagne = tour_ia($sqlite, $ia, $_SESSION['crime']);
+            $_SESSION['ia'] = $ia;
+            if ($ia_a_gagne) {
+                $_SESSION['gagnant'] = 'ia';
+                $_SESSION['accusation'] = $_SESSION['crime'];
+                header('Location: ecranfinal.php');
+                exit;
+            }
             break;
         }
     }
@@ -146,6 +259,9 @@ $adjacentes = pieces_adjacentes($sqlite, $_SESSION['piece_id']);
 
 $suspects = tout_lire($sqlite->query('SELECT nom_personnage FROM personnages'));
 $armes    = tout_lire($sqlite->query('SELECT nom_arme FROM armes'));
+
+$ia = $_SESSION['ia'];
+$libelles_memoire = ['suspects' => 'Suspects innocents', 'armes' => 'Armes écartées', 'pieces' => 'Pièces écartées'];
 
 $sqlite->close();
 ?>
@@ -243,6 +359,25 @@ $sqlite->close();
     <aside class="card vintage-grid carnet-panel">
         <h2>Carnet</h2>
         <textarea id="carnet" class="carnet" placeholder="Note tes déductions ici..."></textarea>
+    </aside>
+
+    <!-- IA adverse -->
+    <aside class="card vintage-grid ia-panel">
+        <h2>IA</h2>
+        <p>Elle joue : <strong><?= htmlspecialchars($ia['nom']) ?></strong></p>
+        <p>Elle est dans : <strong><?= htmlspecialchars($ia['piece']) ?></strong></p>
+        <?php if ($ia['derniere'] !== ''): ?>
+            <p><em><?= htmlspecialchars($ia['derniere']) ?></em></p>
+        <?php endif; ?>
+
+        <?php foreach ($ia['memoire'] as $categorie => $elements): ?>
+            <h3><?= $libelles_memoire[$categorie] ?> (<?= count($elements) ?>)</h3>
+            <ul>
+                <?php foreach ($elements as $element): ?>
+                    <li><?= htmlspecialchars($element) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endforeach; ?>
     </aside>
 </main>
 

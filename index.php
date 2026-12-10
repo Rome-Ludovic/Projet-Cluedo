@@ -17,7 +17,7 @@ $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
 // Nouvelle partie : on efface les données de la partie
 if (isset($_GET['nouvelle_partie'])) {
-    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique']);
+    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique'], $_SESSION['ia'], $_SESSION['gagnant']);
     header('Location: index.php');
     exit;
 }
