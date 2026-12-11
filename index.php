@@ -17,8 +17,24 @@ $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
 // Nouvelle partie : on efface les données de la partie
 if (isset($_GET['nouvelle_partie'])) {
-    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique'], $_SESSION['ia'], $_SESSION['ias'], $_SESSION['gagnant'], $_SESSION['ia_gagnante'], $_SESSION['IA_Adverse']);
-    
+    unset(
+        $_SESSION['crime'],
+        $_SESSION['joueur_id'],
+        $_SESSION['piece_id'],
+        $_SESSION['accusation'],
+        $_SESSION['debug'],
+        $_SESSION['visitees'],
+        $_SESSION['nb_hypotheses'],
+        $_SESSION['nb_deplacements'],
+        $_SESSION['historique'],
+        $_SESSION['ia'],
+        $_SESSION['ias'],
+        $_SESSION['gagnant'],
+        $_SESSION['ia_gagnante'],
+        $_SESSION['IA_Adverse'],
+        $_SESSION['difficulte_ia']
+    );
+
     header('Location: index.php');
     exit;
 }
@@ -84,6 +100,15 @@ $sqlite->close();
                 <?php for ($i = 1; $i <= 3; $i++): ?>
                     <option value="<?= $i ?>"><?= $i ?></option>
                 <?php endfor; ?>
+            </select>
+
+            <label for="difficulte_ia">Difficulté des IA :</label>
+            <select id="difficulte_ia" name="difficulte_ia">
+                <option value="facile">Facile</option>
+                <option value="normal" selected>Normal</option>
+                <option value="difficile">Difficile</option>
+                <option value="extreme">Extrême</option>
+                <option value="impossible">Impossible</option>
             </select>
 
             <button type="submit">Jouer</button>

@@ -581,3 +581,74 @@ table.portes th { background: rgba(139, 115, 85, 0.18); }
         resize: vertical;
     }
 }
+
+/* Interface de jeu agrandie & colonnes IA */
+.page-jeu .container.jeu-layout {
+    max-width: 1480px;
+}
+
+.page-jeu .plateau-principal.accueil {
+    max-width: 780px;
+    margin: 28px auto;
+    padding: 44px 52px;
+}
+
+.carte-piece-grande {
+    max-height: 540px;
+    width: auto;
+}
+
+.ias-colonne {
+    position: fixed;
+    top: 84px;
+    right: 20px;
+    bottom: 20px;
+    width: 460px;
+    max-width: 36vw;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    z-index: 10;
+    padding-right: 6px;
+}
+
+.ias-colonne .ia-panel {
+    position: static !important;
+    width: 100% !important;
+    min-height: 300px;
+    padding: 26px 30px !important;
+    margin: 0 !important;
+    max-height: none !important;
+    box-sizing: border-box;
+}
+
+.page-jeu .carnet-panel {
+    width: clamp(260px, calc((100vw - 780px) / 2 - 48px), 440px);
+    height: calc(100vh - 110px);
+    max-height: 700px;
+}
+
+@media (max-width: 1280px) {
+    .ias-colonne {
+        position: static;
+        width: auto;
+        max-width: none;
+        overflow-y: visible;
+        padding-right: 0;
+        margin-top: 20px;
+    }
+
+    .page-jeu .carnet-panel {
+        position: static;
+        width: auto;
+        height: auto;
+        max-height: none;
+        margin: 0 auto 22px;
+        max-width: 780px;
+    }
+
+    .page-jeu .plateau-principal.accueil {
+        margin: 24px auto;
+    }
+}
