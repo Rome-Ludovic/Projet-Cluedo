@@ -35,7 +35,7 @@ function image_piece(string $nom_piece): string
     return is_file($chemin) ? $chemin : 'images/Carte/Null.png';
 }
 
-// Tour de l'IA : accusation selon sa mémoire, puis déplacement
+// Tour d'une IA : accusation selon sa mémoire, puis déplacement
 function tour_ia(SQLite3 $sqlite, array &$ia, array $crime): bool
 {
     // Suspects et armes que l'IA n'a pas encore éliminés
@@ -139,46 +139,56 @@ if (isset($_POST['personnage'])) {
         $depart = $sqlite->querySingle('SELECT MIN(id_piece) FROM pieces');
     }
 
-    $_SESSION['joueur_id'] = $id_joueur;
-    $_SESSION['debug']     = isset($_POST['debug']);
-    $_SESSION['piece_id']  = (int) $depart;
-    $_SESSION['visitees']  = [(int) $depart => (int) $depart];
-    $_SESSION['nb_hypotheses'] = 0;
+    $_SESSION['joueur_id']       = $id_joueur;
+    $_SESSION['debug']           = isset($_POST['debug']);
+    $_SESSION['IA_Adverse']      = isset($_POST['IA_Adverse']);
+    $_SESSION['piece_id']        = (int) $depart;
+    $_SESSION['visitees']        = [(int) $depart => (int) $depart];
+    $_SESSION['nb_hypotheses']   = 0;
     $_SESSION['nb_deplacements'] = 0;
-    $_SESSION['a_accuse']  = false;
-    $_SESSION['partie_id'] = bin2hex(random_bytes(4));
-    $_SESSION['historique'] = [];
-    $_SESSION['crime'] = [
+    $_SESSION['a_accuse']        = false;
+    $_SESSION['partie_id']       = bin2hex(random_bytes(4));
+    $_SESSION['historique']      = [];
+    $_SESSION['crime']           = [
         $suspects[random_int(0, count($suspects) - 1)]['nom_personnage'],
         $armes[random_int(0, count($armes) - 1)]['nom_arme'],
         $pieces[random_int(0, count($pieces) - 1)]['nom_piece'],
     ];
 
-    // L'IA : un personnage innocent, différent du joueur, qui part du même endroit
+    // Récupération de la quantité d'IA choisie dans le formulaire (entre 1 et 3)
+    $nb_ia = isset($_POST['quantite']) ? max(1, min(3, (int) $_POST['quantite'])) : 1;
+
+    // Création des IA : personnages innocents, différents du joueur, sans doublon
     $candidats = [];
     foreach ($suspects as $s) {
         if ($s['nom_personnage'] !== $_SESSION['crime'][0]) {
             $candidats[] = $s['nom_personnage'];
         }
     }
-    $nom_ia = count($candidats) > 0 ? $candidats[random_int(0, count($candidats) - 1)] : "L'IA";
+    shuffle($candidats);
 
-    $_SESSION['ia'] = [
-        'nom'      => $nom_ia,
-        'piece_id' => (int) $depart,
-        'piece'    => $sqlite->querySingle('SELECT nom_piece FROM pieces WHERE id_piece = ' . (int) $depart),
-        'visitees' => [(int) $depart => (int) $depart],
-        'nb_tours' => 0,
-        'derniere' => '',
-        'memoire'  => ['suspects' => [$nom_ia], 'armes' => [], 'pieces' => []],
-    ];
+    $nom_piece_depart = $sqlite->querySingle('SELECT nom_piece FROM pieces WHERE id_piece = ' . (int) $depart);
+    $_SESSION['ias'] = [];
+
+    for ($i = 0; $i < $nb_ia; $i++) {
+        $nom_ia = $candidats[$i] ?? ("IA " . ($i + 1));
+        $_SESSION['ias'][] = [
+            'nom'      => $nom_ia,
+            'piece_id' => (int) $depart,
+            'piece'    => $nom_piece_depart,
+            'visitees' => [(int) $depart => (int) $depart],
+            'nb_tours' => 0,
+            'derniere' => '',
+            'memoire'  => ['suspects' => [$nom_ia], 'armes' => [], 'pieces' => []],
+        ];
+    }
 
     header('Location: jeu.php');
     exit;
 }
 
 // Pas de partie en cours : retour à l'accueil
-if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'], $_SESSION['ia'])) {
+if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'], $_SESSION['ias'])) {
     header('Location: index.php');
     exit;
 }
@@ -228,14 +238,19 @@ if (isset($_POST['deplacer']) && !empty($_SESSION['a_accuse'])) {
             $_SESSION['a_accuse'] = false;
             $_SESSION['historique'][] = ['type' => 'deplacement', 'de' => $piece_actuelle, 'vers' => $adj['nom_piece']];
 
-            $ia = $_SESSION['ia'];
-            $ia_a_gagne = tour_ia($sqlite, $ia, $_SESSION['crime']);
-            $_SESSION['ia'] = $ia;
-            if ($ia_a_gagne) {
-                $_SESSION['gagnant'] = 'ia';
-                $_SESSION['accusation'] = $_SESSION['crime'];
-                header('Location: ecranfinal.php');
-                exit;
+            // Tour de chaque IA active
+            if (!empty($_SESSION['IA_Adverse'])) {
+                foreach ($_SESSION['ias'] as $index => $ia) {
+                    $ia_a_gagne = tour_ia($sqlite, $ia, $_SESSION['crime']);
+                    $_SESSION['ias'][$index] = $ia;
+                    if ($ia_a_gagne) {
+                        $_SESSION['gagnant'] = 'ia';
+                        $_SESSION['ia_gagnante'] = $ia['nom'];
+                        $_SESSION['accusation'] = $_SESSION['crime'];
+                        header('Location: ecranfinal.php');
+                        exit;
+                    }
+                }
             }
             break;
         }
@@ -260,7 +275,6 @@ $adjacentes = pieces_adjacentes($sqlite, $_SESSION['piece_id']);
 $suspects = tout_lire($sqlite->query('SELECT nom_personnage FROM personnages'));
 $armes    = tout_lire($sqlite->query('SELECT nom_arme FROM armes'));
 
-$ia = $_SESSION['ia'];
 $libelles_memoire = ['suspects' => 'Suspects innocents', 'armes' => 'Armes écartées', 'pieces' => 'Pièces écartées'];
 
 $sqlite->close();
@@ -274,6 +288,33 @@ $sqlite->close();
     <title>Jeu – Projet Cluedo</title>
     <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Conteneur élargi qui empile les fiches IA les unes sous les autres à droite */
+        .ias-colonne {
+            position: fixed;
+            top: 84px;
+            right: 20px;
+            bottom: 20px;
+            width: 420px;
+            max-width: 34vw;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            z-index: 10;
+            padding-right: 6px;
+        }
+        /* Cadres IA plus grands et plus lisibles */
+        .ias-colonne .ia-panel {
+            position: static !important;
+            width: 100% !important;
+            min-height: 280px;
+            padding: 24px 28px !important;
+            margin: 0 !important;
+            max-height: none !important;
+            box-sizing: border-box;
+        }
+    </style>
 </head>
 <body>
 <header class="entete">
@@ -361,24 +402,29 @@ $sqlite->close();
         <textarea id="carnet" class="carnet" placeholder="Note tes déductions ici..."></textarea>
     </aside>
 
-    <!-- IA adverse -->
-    <aside class="card vintage-grid ia-panel">
-        <h2>IA</h2>
-        <p>Elle joue : <strong><?= htmlspecialchars($ia['nom']) ?></strong></p>
-        <p>Elle est dans : <strong><?= htmlspecialchars($ia['piece']) ?></strong></p>
-        <?php if ($ia['derniere'] !== ''): ?>
-            <p><em><?= htmlspecialchars($ia['derniere']) ?></em></p>
-        <?php endif; ?>
+    <!-- Espaces IA adverses empilés à droite -->
+    <?php if (!empty($_SESSION['IA_Adverse'])): ?>
+        <div class="ias-colonne">
+            <?php foreach ($_SESSION['ias'] as $index => $ia): ?>
+                <aside class="card vintage-grid ia-panel">
+                    <h2>IA <?= $index + 1 ?> : <?= htmlspecialchars($ia['nom']) ?></h2>
+                    <p>Elle est dans : <strong><?= htmlspecialchars($ia['piece']) ?></strong></p>
+                    <?php if ($ia['derniere'] !== ''): ?>
+                        <p><em><?= htmlspecialchars($ia['derniere']) ?></em></p>
+                    <?php endif; ?>
 
-        <?php foreach ($ia['memoire'] as $categorie => $elements): ?>
-            <h3><?= $libelles_memoire[$categorie] ?> (<?= count($elements) ?>)</h3>
-            <ul>
-                <?php foreach ($elements as $element): ?>
-                    <li><?= htmlspecialchars($element) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endforeach; ?>
-    </aside>
+                    <?php foreach ($ia['memoire'] as $categorie => $elements): ?>
+                        <h3><?= $libelles_memoire[$categorie] ?> (<?= count($elements) ?>)</h3>
+                        <ul>
+                            <?php foreach ($elements as $element): ?>
+                                <li><?= htmlspecialchars($element) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endforeach; ?>
+                </aside>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </main>
 
 <script>

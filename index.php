@@ -17,7 +17,8 @@ $personnages = tout_lire($sqlite->query('SELECT * FROM personnages'));
 
 // Nouvelle partie : on efface les données de la partie
 if (isset($_GET['nouvelle_partie'])) {
-    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique'], $_SESSION['ia'], $_SESSION['gagnant']);
+    unset($_SESSION['crime'], $_SESSION['joueur_id'], $_SESSION['piece_id'], $_SESSION['accusation'], $_SESSION['debug'], $_SESSION['visitees'], $_SESSION['nb_hypotheses'], $_SESSION['nb_deplacements'], $_SESSION['historique'], $_SESSION['ia'], $_SESSION['ias'], $_SESSION['gagnant'], $_SESSION['ia_gagnante'], $_SESSION['IA_Adverse']);
+    
     header('Location: index.php');
     exit;
 }
@@ -57,7 +58,7 @@ $sqlite->close();
             Qui est le meurtrier, avec quelle arme et dans quelle pièce ?
         </p>
 
-        <!-- Choix du personnage et mode debug -->
+        <!-- Choix du personnage, mode debug et IA -->
         <form method="post" action="jeu.php">
             <label for="personnage">Choisis ton personnage</label>
             <select name="personnage" id="personnage" required>
@@ -67,10 +68,24 @@ $sqlite->close();
                     </option>
                 <?php endforeach; ?>
             </select>
+
             <div class="debug">
                 <input type="checkbox" name="debug" id="debug">
                 <label for="debug">Mode debug</label>
             </div>
+
+            <div class="debug">
+                <input type="checkbox" name="IA_Adverse" id="IA_Adverse">
+                <label for="IA_Adverse">IA Adverse</label>
+            </div>
+
+            <label for="quantite">Quantité d'IA adverses :</label>
+            <select id="quantite" name="quantite">
+                <?php for ($i = 1; $i <= 3; $i++): ?>
+                    <option value="<?= $i ?>"><?= $i ?></option>
+                <?php endfor; ?>
+            </select>
+
             <button type="submit">Jouer</button>
         </form>
     </div>
