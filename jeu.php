@@ -417,14 +417,33 @@ if (isset($_POST['accuser'], $_POST['suspect'], $_POST['arme']) && empty($_SESSI
     }
     $_SESSION['a_accuse'] = true;
     $messages = [];
-    if ($accusation[0] !== $_SESSION['crime'][0]) {
-        $messages[] = "Le coupable n'est pas " . $accusation[0] . ".";
-    }
-    if ($accusation[1] !== $_SESSION['crime'][1]) {
-        $messages[] = "L'arme n'est pas " . $accusation[1] . ".";
-    }
-    if ($accusation[2] !== $_SESSION['crime'][2]) {
-        $messages[] = "Le crime n'a pas eu lieu dans la pièce " . $accusation[2] . ".";
+    if ($difficulte_ia === 'alexandre_genet') {
+        // Alexandre Genet : aucun indice sur l'accusation, une info vraie tirée au hasard à la place
+        foreach (tout_lire($sqlite->query('SELECT nom_personnage FROM personnages')) as $ligne) {
+            if ($ligne['nom_personnage'] !== $_SESSION['crime'][0]) {
+                $messages[] = "Le coupable n'est pas " . $ligne['nom_personnage'] . ".";
+            }
+        }
+        foreach (tout_lire($sqlite->query('SELECT nom_arme FROM armes')) as $ligne) {
+            if ($ligne['nom_arme'] !== $_SESSION['crime'][1]) {
+                $messages[] = "L'arme n'est pas " . $ligne['nom_arme'] . ".";
+            }
+        }
+        foreach (tout_lire($sqlite->query('SELECT nom_piece FROM pieces')) as $ligne) {
+            if ($ligne['nom_piece'] !== $_SESSION['crime'][2]) {
+                $messages[] = "Le crime n'a pas eu lieu dans la pièce " . $ligne['nom_piece'] . ".";
+            }
+        }
+    } else {
+        if ($accusation[0] !== $_SESSION['crime'][0]) {
+            $messages[] = "Le coupable n'est pas " . $accusation[0] . ".";
+        }
+        if ($accusation[1] !== $_SESSION['crime'][1]) {
+            $messages[] = "L'arme n'est pas " . $accusation[1] . ".";
+        }
+        if ($accusation[2] !== $_SESSION['crime'][2]) {
+            $messages[] = "Le crime n'a pas eu lieu dans la pièce " . $accusation[2] . ".";
+        }
     }
     $message = 'Accusation incorrecte. ' . $messages[array_rand($messages)];
 }

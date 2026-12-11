@@ -109,7 +109,7 @@ $sqlite->close();
                 <option value="difficile">Difficile</option>
                 <option value="extreme">Extrême</option>
                 <option value="impossible">Impossible</option>
-                <option value="alexandre_genet">Alexandre Genet</option>
+                <option value="alexandre_genet">Alexandre Genet (Tricheur)</option>
             </select>
 
             <button type="submit" class="btn-jouer">Jouer</button>
