@@ -38,13 +38,63 @@ function image_piece(string $nom_piece): string
 function libelle_difficulte(string $diff): string
 {
     return match ($diff) {
-        'facile'     => 'Facile',
-        'normal'     => 'Normal',
-        'difficile'  => 'Difficile',
-        'extreme'    => 'Extrême',
-        'impossible' => 'Impossible',
-        default      => 'Normal',
+        'facile'          => 'Facile',
+        'normal'          => 'Normal',
+        'difficile'       => 'Difficile',
+        'extreme'         => 'Extrême',
+        'impossible'      => 'Impossible',
+        'alexandre_genet' => 'Alexandre Genet',
+        default           => 'Normal',
     };
+}
+
+// Formate une accusation IA en masquant 0, 1, 2 ou toutes les infos selon la difficulté (hors debug)
+function formater_accusation_ia(array $acc, string $difficulte, bool $debug, int $numero = 1): string
+{
+    $suspect = (string) ($acc['suspect'] ?? '');
+    $arme    = (string) ($acc['arme'] ?? '');
+    $piece   = (string) ($acc['piece'] ?? '');
+    $statut  = !empty($acc['correcte']) ? 'correcte' : 'incorrecte';
+
+    if ($debug) {
+        return htmlspecialchars($suspect) . ', '
+            . htmlspecialchars($arme)
+            . ' dans ' . htmlspecialchars($piece)
+            . ' – ' . $statut;
+    }
+
+    if ($difficulte === 'alexandre_genet') {
+        return 'Accusation #' . $numero . ' effectuée';
+    }
+
+    $nb_caches = match ($difficulte) {
+        'extreme'    => 1,
+        'impossible' => 2,
+        default      => 0,
+    };
+
+    if ($nb_caches > 0) {
+        $champs = ['suspect', 'arme', 'piece'];
+        $caches = $acc['caches'] ?? null;
+        if (!is_array($caches) || count($caches) !== $nb_caches) {
+            shuffle($champs);
+            $caches = array_slice($champs, 0, $nb_caches);
+        }
+        if (in_array('suspect', $caches, true)) {
+            $suspect = '???';
+        }
+        if (in_array('arme', $caches, true)) {
+            $arme = '???';
+        }
+        if (in_array('piece', $caches, true)) {
+            $piece = '???';
+        }
+    }
+
+    return htmlspecialchars($suspect) . ', '
+        . htmlspecialchars($arme)
+        . ' dans ' . htmlspecialchars($piece)
+        . ' – ' . $statut;
 }
 
 // Plus court chemin (BFS) entre deux pièces dans le graphe de portes
@@ -104,7 +154,7 @@ function tour_ia(SQLite3 $sqlite, array &$ia, array $crime, string $difficulte):
         $armes_possibles = $toutes_armes;
     }
 
-    if ($difficulte === 'impossible') {
+    if ($difficulte === 'impossible' || $difficulte === 'alexandre_genet') {
         $ia['nb_tours']++;
         if ($ia['nb_tours'] >= 2 || $ia['piece'] === $crime[2]) {
             $accusation = [$crime[0], $crime[1], $ia['piece']];
@@ -114,6 +164,7 @@ function tour_ia(SQLite3 $sqlite, array &$ia, array $crime, string $difficulte):
                     'arme'     => $accusation[1],
                     'piece'    => $accusation[2],
                     'correcte' => true,
+                    'caches'   => ['suspect', 'arme', 'piece'],
                 ];
                 return true;
             }
@@ -146,12 +197,23 @@ function tour_ia(SQLite3 $sqlite, array &$ia, array $crime, string $difficulte):
         ];
     }
 
+    $nb_caches = match ($difficulte) {
+        'extreme'         => 1,
+        'impossible'      => 2,
+        'alexandre_genet' => 3,
+        default           => 0,
+    };
+    $champs = ['suspect', 'arme', 'piece'];
+    shuffle($champs);
+    $caches = array_slice($champs, 0, $nb_caches);
+
     if ($accusation === $crime) {
         $ia['accusations'][] = [
             'suspect'  => $accusation[0],
             'arme'     => $accusation[1],
             'piece'    => $accusation[2],
             'correcte' => true,
+            'caches'   => $caches,
         ];
         return true;
     }
@@ -190,13 +252,14 @@ function tour_ia(SQLite3 $sqlite, array &$ia, array $crime, string $difficulte):
         'arme'     => $accusation[1],
         'piece'    => $accusation[2],
         'correcte' => false,
+        'caches'   => $caches,
     ];
 
     $adjacentes = pieces_adjacentes($sqlite, $ia['piece_id']);
     $destination = null;
 
     if (!empty($adjacentes)) {
-        if ($difficulte === 'impossible' && $id_piece_crime !== null) {
+        if (($difficulte === 'impossible' || $difficulte === 'alexandre_genet') && $id_piece_crime !== null) {
             $prochain_id = prochain_pas_vers($sqlite, $ia['piece_id'], $id_piece_crime);
             foreach ($adjacentes as $adj) {
                 if ((int) $adj['id_piece'] === $prochain_id) {
@@ -241,7 +304,7 @@ function tour_ia(SQLite3 $sqlite, array &$ia, array $crime, string $difficulte):
         $ia['visitees'][$ia['piece_id']] = $ia['piece_id'];
     }
 
-    if ($difficulte !== 'impossible') {
+    if ($difficulte !== 'impossible' && $difficulte !== 'alexandre_genet') {
         $ia['nb_tours']++;
     }
 
@@ -270,7 +333,7 @@ if (isset($_POST['personnage'])) {
         $depart = $sqlite->querySingle('SELECT MIN(id_piece) FROM pieces');
     }
 
-    $difficultes_valides = ['facile', 'normal', 'difficile', 'extreme', 'impossible'];
+    $difficultes_valides = ['facile', 'normal', 'difficile', 'extreme', 'impossible', 'alexandre_genet'];
     $diff_choisie = $_POST['difficulte_ia'] ?? 'normal';
     if (!in_array($diff_choisie, $difficultes_valides, true)) {
         $diff_choisie = 'normal';
@@ -331,6 +394,7 @@ if (!isset($_SESSION['joueur_id'], $_SESSION['crime'], $_SESSION['piece_id'], $_
 }
 
 $difficulte_ia = $_SESSION['difficulte_ia'] ?? 'normal';
+$debug_actif   = !empty($_SESSION['debug']);
 
 // Pièce actuelle du joueur
 $requete = $sqlite->prepare('SELECT nom_piece FROM pieces WHERE id_piece = :id');
@@ -548,7 +612,7 @@ $sqlite->close();
         </form>
 
         <!-- Mode debug : affichage du crime -->
-        <?php if (!empty($_SESSION['debug'])): ?>
+        <?php if ($debug_actif): ?>
             <h2>Crime (test)</h2>
             <ul>
                 <li>Coupable : <?= htmlspecialchars($_SESSION['crime'][0]) ?></li>
@@ -580,20 +644,17 @@ $sqlite->close();
                     <h3>Accusations (<?= count($accusations_ia) ?>)</h3>
                     <?php if (count($accusations_ia) === 0): ?>
                         <p><em>Aucune accusation pour le moment.</em></p>
+                    <?php elseif ($difficulte_ia === 'alexandre_genet' && !$debug_actif): ?>
+                        <p><em>Détails des accusations masqués.</em></p>
                     <?php else: ?>
                         <ul>
-                            <?php foreach ($accusations_ia as $acc): ?>
-                                <li>
-                                    <?= htmlspecialchars($acc['suspect']) ?>,
-                                    <?= htmlspecialchars($acc['arme']) ?>
-                                    dans <?= htmlspecialchars($acc['piece']) ?>
-                                    – <?= !empty($acc['correcte']) ? 'correcte' : 'incorrecte' ?>
-                                </li>
+                            <?php foreach ($accusations_ia as $acc_index => $acc): ?>
+                                <li><?= formater_accusation_ia($acc, $difficulte_ia, $debug_actif, $acc_index + 1) ?></li>
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
 
-                    <?php if (!empty($_SESSION['debug'])): ?>
+                    <?php if ($debug_actif): ?>
                         <p>Elle est dans : <strong><?= htmlspecialchars($ia['piece']) ?></strong></p>
                         <?php if ($ia['derniere'] !== ''): ?>
                             <p><em><?= htmlspecialchars($ia['derniere']) ?></em></p>
