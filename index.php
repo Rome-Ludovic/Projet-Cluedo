@@ -53,18 +53,6 @@ $sqlite->close();
     <title>Accueil – Projet Cluedo</title>
     <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
-    <style>
-        .accueil .btn-jouer {
-            margin-top: 32px;
-            padding: 20px 72px;
-            font-size: 26px;
-            letter-spacing: 6px;
-            min-height: 68px;
-        }
-        .accueil .btn-jouer:hover {
-            transform: translateY(-3px);
-        }
-    </style>
 </head>
 <body>
 <header class="entete">

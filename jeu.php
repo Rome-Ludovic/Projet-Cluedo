@@ -489,59 +489,6 @@ $sqlite->close();
     <title>Jeu – Projet Cluedo</title>
     <link rel="preload" as="image" href="images/Fonds/fond.png">
     <link rel="stylesheet" href="style.css">
-    <style>
-        .page-jeu {
-            font-size: 20px;
-        }
-        .page-jeu .plateau-principal.accueil h1 {
-            font-size: 56px;
-        }
-        .page-jeu h2 {
-            font-size: 30px;
-        }
-        .page-jeu h3 {
-            font-size: 23px;
-        }
-        .page-jeu p,
-        .page-jeu li {
-            font-size: 21px;
-            line-height: 1.55;
-        }
-        .page-jeu .sous-titre {
-            font-size: 22px;
-            line-height: 1.65;
-        }
-        .page-jeu label {
-            font-size: 22px;
-        }
-        .page-jeu select {
-            font-size: 21px;
-            padding: 14px 16px;
-        }
-        .page-jeu button {
-            font-size: 22px;
-            padding: 16px 40px;
-        }
-        .page-jeu .deplacements button {
-            font-size: 20px;
-            padding: 13px 26px;
-        }
-        .page-jeu .carnet {
-            font-size: 22px;
-            line-height: 34px;
-        }
-        .page-jeu .ia-panel h2 {
-            font-size: 26px;
-        }
-        .page-jeu .ia-panel h3 {
-            font-size: 21px;
-        }
-        .page-jeu .ia-panel p,
-        .page-jeu .ia-panel li {
-            font-size: 19px;
-            line-height: 1.5;
-        }
-    </style>
 </head>
 <body class="page-jeu">
 <header class="entete">
