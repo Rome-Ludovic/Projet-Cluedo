@@ -16,7 +16,7 @@ function image_piece(string $nom_piece): string
 // Données du récapitulatif
 $accusation = $_SESSION['accusation'];
 $ia_gagne = ($_SESSION['gagnant'] ?? 'joueur') === 'ia';
-$nom_ia = $_SESSION['ia']['nom'] ?? "L'IA";
+$nom_ia = $_SESSION['ia_gagnante'] ?? "L'IA";
 $nb_pieces_visitees = count($_SESSION['visitees'] ?? []);
 $nb_hypotheses = (int) ($_SESSION['nb_hypotheses'] ?? 0);
 $nb_deplacements = (int) ($_SESSION['nb_deplacements'] ?? 0);
